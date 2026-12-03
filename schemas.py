@@ -13,7 +13,16 @@ class ExtractionResponse(BaseModel):
 
 class VerificationVerdict(BaseModel):
     claim_text: str
-    status: Literal["VERIFIED", "DEBUNKED", "UNVERIFIED"]
+    category: str = Field(default="general")
+    modality: Literal["text", "multimodal"] = Field(default="text")
+    status: Literal["VERIFIED", "DEBUNKED", "UNVERIFIED", "MANIPULATED_MEDIA"]
     confidence: float = Field(ge=0.0, le=1.0)
+    harm_severity: int = Field(default=5)
+    virality_potential: int = Field(default=5)
+    needs_human_review: bool = Field(default=True, description="True if ambiguous, synthetic media, or low-confidence.")
+    tools_triggered: List[str] = Field(
+        default_factory=list,
+        description="Names of forensic/verification tools invoked during investigation."
+    )
     evidence_summary: str = Field(description="Concise explanation grounded in tool outputs.")
     triage_priority_score: float = Field(default=0.0, description="Computed risk score for reviewer queue.")
